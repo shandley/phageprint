@@ -1045,5 +1045,389 @@ def design_nucleotide(
     console.print(f"\n[dim]Ready for synthesis ordering![/dim]")
 
 
+# --- Simulation commands ---
+simulation_app = typer.Typer(help="Power analysis and simulation for dysbiosis detection")
+app.add_typer(simulation_app, name="simulation")
+
+
+@simulation_app.command("power")
+def simulation_power(
+    markers: str = typer.Option(
+        "10,25,50,100,250",
+        "--markers",
+        "-m",
+        help="Comma-separated marker counts to test",
+    ),
+    samples: str = typer.Option(
+        "20,50",
+        "--samples",
+        "-s",
+        help="Comma-separated sample sizes per group",
+    ),
+    effects: str = typer.Option(
+        "0.2,0.5,0.8",
+        "--effects",
+        "-e",
+        help="Comma-separated effect sizes (Cohen's d)",
+    ),
+    iterations: int = typer.Option(
+        1000,
+        "--iterations",
+        "-n",
+        help="Number of Monte Carlo iterations per condition",
+    ),
+    method: str = typer.Option(
+        "permanova",
+        "--method",
+        help="Detection method: permanova, ttest, ecological_index, random_forest",
+    ),
+    dysbiosis: str = typer.Option(
+        "alpha_diversity",
+        "--dysbiosis",
+        "-d",
+        help="Dysbiosis type: alpha_diversity, beta_diversity, group_depletion, combined",
+    ),
+    output: Optional[str] = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Output file for results (JSON)",
+    ),
+    quick: bool = typer.Option(
+        False,
+        "--quick",
+        "-q",
+        help="Use quick mode with reduced permutations",
+    ),
+    seed: Optional[int] = typer.Option(
+        None,
+        "--seed",
+        help="Random seed for reproducibility",
+    ),
+) -> None:
+    """Run power analysis to determine minimum markers for dysbiosis detection.
+
+    Performs Monte Carlo simulation to estimate statistical power at
+    different marker counts, sample sizes, and effect sizes.
+
+    Example:
+        phageprint simulation power --markers 25,50,100 --samples 20 --iterations 100 --quick
+    """
+    from phageprint.simulation import (
+        SimulationConfig,
+        DysbiosisType,
+        DetectionMethod,
+        run_power_study,
+        save_power_report,
+        generate_power_table,
+        find_minimum_markers,
+        summarize_power_report,
+    )
+
+    # Parse parameters
+    try:
+        marker_counts = [int(m.strip()) for m in markers.split(",")]
+        sample_sizes = [int(s.strip()) for s in samples.split(",")]
+        effect_sizes = [float(e.strip()) for e in effects.split(",")]
+    except ValueError as e:
+        console.print(f"[red]Error parsing parameters: {e}[/red]")
+        raise typer.Exit(1)
+
+    # Parse detection method
+    try:
+        detection_method = DetectionMethod(method)
+    except ValueError:
+        console.print(f"[red]Invalid detection method: {method}[/red]")
+        console.print("Valid options: permanova, ttest, ecological_index, random_forest")
+        raise typer.Exit(1)
+
+    # Parse dysbiosis type
+    try:
+        dysbiosis_type = DysbiosisType(dysbiosis)
+    except ValueError:
+        console.print(f"[red]Invalid dysbiosis type: {dysbiosis}[/red]")
+        console.print("Valid options: alpha_diversity, beta_diversity, group_depletion, combined")
+        raise typer.Exit(1)
+
+    # Create configuration
+    config = SimulationConfig(
+        n_iterations=iterations,
+        marker_counts=marker_counts,
+        sample_sizes=sample_sizes,
+        effect_sizes=effect_sizes,
+        dysbiosis_types=[dysbiosis_type],
+        detection_methods=[detection_method],
+        random_seed=seed,
+    )
+
+    console.print(f"\n[bold blue]Power Analysis Simulation[/bold blue]")
+    console.print(f"Markers: {marker_counts}")
+    console.print(f"Sample sizes: {sample_sizes}")
+    console.print(f"Effect sizes: {effect_sizes}")
+    console.print(f"Method: {detection_method.value}")
+    console.print(f"Dysbiosis: {dysbiosis_type.value}")
+    console.print(f"Iterations: {iterations}")
+    console.print(f"Total conditions: {config.total_conditions}")
+
+    # Progress callback
+    def progress_cb(desc: str, current: int, total: int) -> None:
+        console.print(f"  [{current}/{total}] {desc}", end="\r")
+
+    console.print("\n[dim]Running simulations...[/dim]")
+
+    with console.status("Running power analysis..."):
+        report = run_power_study(
+            config,
+            quick_detection=quick,
+            progress_callback=progress_cb,
+        )
+
+    console.print(f"\n[green]Completed in {report.runtime_seconds:.1f} seconds[/green]")
+
+    # Display results table
+    table = Table(title="Power Analysis Results")
+    table.add_column("Markers", style="cyan", justify="right")
+    table.add_column("N/group", justify="right")
+    table.add_column("Effect", justify="right")
+    table.add_column("Power", justify="right")
+    table.add_column("95% CI")
+
+    power_data = generate_power_table(report)
+    for row in power_data:
+        power_str = f"{row['power']:.0%}"
+        if row["power"] >= 0.80:
+            power_str = f"[green]{power_str}[/green]"
+        elif row["power"] >= 0.50:
+            power_str = f"[yellow]{power_str}[/yellow]"
+        else:
+            power_str = f"[red]{power_str}[/red]"
+
+        table.add_row(
+            str(row["markers"]),
+            str(row["n_per_group"]),
+            f"{row['effect_size']:.1f}",
+            power_str,
+            row["ci_str"],
+        )
+
+    console.print(table)
+
+    # Show minimum marker recommendations
+    console.print("\n[bold]Minimum Markers for 80% Power:[/bold]")
+    recommendations = find_minimum_markers(report, target_power=0.80)
+
+    if "recommendations" in recommendations:
+        for key, rec in recommendations["recommendations"].items():
+            effect = rec["effect_size"]
+            if rec.get("minimum_markers"):
+                console.print(
+                    f"  Effect d={effect}: [green]{rec['minimum_markers']} markers[/green] "
+                    f"(power={rec['achieved_power']:.0%})"
+                )
+            else:
+                console.print(
+                    f"  Effect d={effect}: [yellow]Target not achieved[/yellow] "
+                    f"(best: {rec.get('best_markers', 'N/A')} markers, "
+                    f"power={rec.get('best_power', 0):.0%})"
+                )
+
+    # Save results if requested
+    if output:
+        save_power_report(report, output)
+        console.print(f"\n[green]Results saved to {output}[/green]")
+
+
+@simulation_app.command("community")
+def simulation_community(
+    samples: int = typer.Option(
+        100,
+        "--samples",
+        "-s",
+        help="Number of samples to generate (split evenly healthy/dysbiotic)",
+    ),
+    markers: int = typer.Option(
+        50,
+        "--markers",
+        "-m",
+        help="Number of markers per sample",
+    ),
+    dysbiosis: str = typer.Option(
+        "alpha_diversity",
+        "--dysbiosis",
+        "-d",
+        help="Dysbiosis type: alpha_diversity, beta_diversity, group_depletion, combined",
+    ),
+    effect: float = typer.Option(
+        0.5,
+        "--effect",
+        "-e",
+        help="Effect size (Cohen's d) for dysbiosis",
+    ),
+    output: str = typer.Option(
+        "communities.tsv",
+        "--output",
+        "-o",
+        help="Output file (TSV format)",
+    ),
+    seed: Optional[int] = typer.Option(
+        None,
+        "--seed",
+        help="Random seed for reproducibility",
+    ),
+) -> None:
+    """Generate synthetic phage community profiles.
+
+    Creates a TSV file with simulated community abundance data
+    for healthy and dysbiotic samples.
+
+    Example:
+        phageprint simulation community --samples 100 --markers 50 --effect 0.5
+    """
+    from phageprint.simulation import (
+        DysbiosisType,
+        generate_study_cohort,
+        export_cohort_tsv,
+        calculate_cohort_diversity_stats,
+    )
+
+    # Parse dysbiosis type
+    try:
+        dysbiosis_type = DysbiosisType(dysbiosis)
+    except ValueError:
+        console.print(f"[red]Invalid dysbiosis type: {dysbiosis}[/red]")
+        raise typer.Exit(1)
+
+    n_per_group = samples // 2
+
+    console.print(f"\n[bold blue]Generating Synthetic Communities[/bold blue]")
+    console.print(f"Samples: {n_per_group} healthy + {n_per_group} dysbiotic")
+    console.print(f"Markers: {markers}")
+    console.print(f"Dysbiosis: {dysbiosis_type.value}")
+    console.print(f"Effect size: {effect}")
+
+    with console.status("Generating communities..."):
+        cohort = generate_study_cohort(
+            n_healthy=n_per_group,
+            n_dysbiotic=n_per_group,
+            n_markers=markers,
+            dysbiosis_type=dysbiosis_type,
+            effect_size=effect,
+            random_seed=seed,
+        )
+
+    # Calculate diversity statistics
+    stats = calculate_cohort_diversity_stats(cohort)
+
+    console.print(f"\n[bold]Diversity Statistics:[/bold]")
+    console.print(f"  Healthy Shannon: {stats['healthy']['shannon_mean']:.2f} "
+                  f"(±{stats['healthy']['shannon_std']:.2f})")
+    console.print(f"  Dysbiotic Shannon: {stats['dysbiotic']['shannon_mean']:.2f} "
+                  f"(±{stats['dysbiotic']['shannon_std']:.2f})")
+    console.print(f"  Healthy richness: {stats['healthy']['richness_mean']:.1f} "
+                  f"(±{stats['healthy']['richness_std']:.1f})")
+    console.print(f"  Dysbiotic richness: {stats['dysbiotic']['richness_mean']:.1f} "
+                  f"(±{stats['dysbiotic']['richness_std']:.1f})")
+
+    # Export
+    export_cohort_tsv(cohort, output)
+    console.print(f"\n[green]Communities exported to {output}[/green]")
+
+
+@simulation_app.command("validate")
+def simulation_validate(
+    panel: str = typer.Option(
+        "core",
+        "--panel",
+        "-p",
+        help="Panel to validate: core, extended, or full",
+    ),
+    database: str = typer.Option(
+        "phrogs",
+        "--database",
+        "-d",
+        help="Database to validate against: phrogs or pvogs",
+    ),
+    output: Optional[str] = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Output file for validation report (JSON)",
+    ),
+) -> None:
+    """Validate probe panel coverage against sequence databases.
+
+    Tests how well the designed probes would capture sequences
+    in the reference databases.
+
+    Example:
+        phageprint simulation validate --panel core --database phrogs
+    """
+    from phageprint.simulation import (
+        validate_probe_coverage,
+        save_validation_report,
+        estimate_capture_rate,
+        identify_coverage_gaps,
+    )
+    from phageprint.diversity import is_sequences_available
+
+    console.print(f"\n[bold blue]Probe Validation[/bold blue]")
+    console.print(f"Panel: {panel}")
+    console.print(f"Database: {database}")
+
+    # Check if sequences are available
+    if not is_sequences_available(database):
+        console.print(f"\n[yellow]Warning: {database} sequences not available[/yellow]")
+        console.print(f"Fetch sequences first: phageprint databases fetch {database} --sequences")
+        console.print("\n[dim]Running validation with available data...[/dim]")
+
+    with console.status("Validating probe coverage..."):
+        report = validate_probe_coverage(panel, database)
+
+    # Display results
+    table = Table(title=f"Coverage Results: {panel} panel")
+    table.add_column("Hallmark", style="cyan")
+    table.add_column("Sequences", justify="right")
+    table.add_column("Covered", justify="right")
+    table.add_column("Coverage", justify="right")
+    table.add_column("Status")
+
+    for result in sorted(report.results, key=lambda r: r.coverage_rate):
+        coverage_str = f"{result.coverage_rate:.0%}"
+        if result.coverage_rate >= 0.80:
+            status = "[green]OK[/green]"
+        elif result.coverage_rate >= 0.50:
+            status = "[yellow]LOW[/yellow]"
+        else:
+            status = "[red]POOR[/red]"
+
+        table.add_row(
+            result.hallmark_id,
+            str(result.total_sequences),
+            str(result.sequences_covered),
+            coverage_str,
+            status,
+        )
+
+    console.print(table)
+
+    # Summary
+    console.print(f"\n[bold]Summary:[/bold]")
+    console.print(f"  Overall coverage: {report.overall_coverage:.1%}")
+    console.print(f"  Hallmarks analyzed: {report.n_hallmarks}")
+    console.print(f"  Hallmarks with gaps: {report.hallmarks_with_gaps}")
+
+    # Identify gaps
+    gaps = identify_coverage_gaps(panel, database)
+    if gaps:
+        console.print(f"\n[bold yellow]Hallmarks with low coverage (<70%):[/bold yellow]")
+        for gap in gaps[:5]:
+            console.print(f"  - {gap['hallmark_id']}: {gap['coverage_rate']:.0%}")
+
+    # Save if requested
+    if output:
+        save_validation_report(report, output)
+        console.print(f"\n[green]Report saved to {output}[/green]")
+
+
 if __name__ == "__main__":
     app()

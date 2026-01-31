@@ -1,6 +1,6 @@
 """Hallmark gene family definitions.
 
-This module defines the ~36 hallmark genes used for phage ecological
+This module defines the ~39 hallmark genes used for phage ecological
 fingerprinting. Each hallmark represents a conserved gene family that
 serves as a marker for phage community structure, activity, or function.
 
@@ -9,6 +9,8 @@ The hallmarks are organized into ecological categories:
 - Lysogeny: Integrases (temperate vs lytic balance)
 - Lysis: Holins, endolysins (active infection pressure)
 - Group-specific: Markers for crAss-like, Microviridae, Inoviridae
+- Host interaction: Anti-CRISPRs, depolymerases (phage-host coevolution)
+- Function: Auxiliary metabolic genes - AMGs (ecological function)
 """
 
 from dataclasses import dataclass, field
@@ -22,6 +24,8 @@ class EcologicalCategory(str, Enum):
     LYSOGENY = "lysogeny"  # Temperate/lytic balance
     LYSIS = "lysis"  # Active infection markers
     GROUP_SPECIFIC = "group_specific"  # Taxon-specific markers
+    HOST_INTERACTION = "host_interaction"  # Phage-host coevolution markers
+    FUNCTION = "function"  # Auxiliary metabolic genes (AMGs)
 
 
 class PhageGroup(str, Enum):
@@ -120,6 +124,63 @@ PORTAL = HallmarkGene(
     target_groups=[PhageGroup.CAUDOVIRICETES, PhageGroup.CRASS_LIKE],
     keywords=["portal", "head-tail connector", "DNA entry"],
     priority=2,
+)
+
+# --- MCP Diversity Variants (HK97-fold subfamilies) ---
+
+MCP_SIPHO = HallmarkGene(
+    id="MCP_Sipho",
+    name="Major Capsid Protein (Siphoviridae-type)",
+    description="Siphoviridae-type MCP with characteristic HK97-fold. Long non-contractile tails, common in gut.",
+    category=EcologicalCategory.STRUCTURE,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["siphoviridae", "siphovirus", "lambda-like", "HK97", "long tail"],
+    priority=1,
+    notes="Siphoviruses are the most common morphotype in gut phageomes",
+)
+
+MCP_MYO = HallmarkGene(
+    id="MCP_Myo",
+    name="Major Capsid Protein (Myoviridae-type)",
+    description="Myoviridae-type MCP. Contractile tails, includes T4-like phages.",
+    category=EcologicalCategory.STRUCTURE,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["myoviridae", "myovirus", "T4-like", "contractile tail", "HK97"],
+    priority=1,
+    notes="Myoviruses often associated with lytic lifestyle",
+)
+
+MCP_PODO = HallmarkGene(
+    id="MCP_Podo",
+    name="Major Capsid Protein (Podoviridae-type)",
+    description="Podoviridae-type MCP. Short tails, includes T7-like phages.",
+    category=EcologicalCategory.STRUCTURE,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["podoviridae", "podovirus", "T7-like", "short tail", "HK97"],
+    priority=1,
+    notes="Podoviruses typically have narrow host range",
+)
+
+MCP_JUMBO = HallmarkGene(
+    id="MCP_Jumbo",
+    name="Major Capsid Protein (Jumbo phage)",
+    description="MCP from jumbo phages (>200kb genomes). Distinct evolutionary lineage.",
+    category=EcologicalCategory.STRUCTURE,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["jumbo phage", "giant phage", "large genome", "HK97"],
+    priority=2,
+    notes="Jumbo phages increasingly recognized in gut environments",
+)
+
+MCP_T4LIKE = HallmarkGene(
+    id="MCP_T4like",
+    name="Major Capsid Protein (T4-like)",
+    description="T4-like MCP (gp23). Well-characterized myovirus subfamily.",
+    category=EcologicalCategory.STRUCTURE,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["T4", "gp23", "T4-like", "tevenvirinae"],
+    priority=2,
+    notes="T4-like phages are model systems with distinct MCP",
 )
 
 # --- Terminases (Phylogenetic Diversity) ---
@@ -240,6 +301,30 @@ SPANIN = HallmarkGene(
     priority=2,
 )
 
+# --- Additional Lysis Gene Variants ---
+
+LYSIN_T4 = HallmarkGene(
+    id="Lysin_T4",
+    name="T4-like Lysozyme (gpe)",
+    description="T4-type lysozyme (gpe). Distinct from canonical endolysins, goose-type fold.",
+    category=EcologicalCategory.LYSIS,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["T4 lysozyme", "gpe", "goose-type lysozyme", "e lysozyme"],
+    priority=1,
+    notes="T4-type lysozymes are structurally distinct from other endolysins",
+)
+
+LYSIN_AMIDASE = HallmarkGene(
+    id="Lysin_Amidase",
+    name="N-acetylmuramoyl-L-alanine Amidase",
+    description="Amidase-type endolysin cleaving MurNAc-L-Ala bond. Common in Gram-positive phages.",
+    category=EcologicalCategory.LYSIS,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["amidase", "N-acetylmuramoyl", "peptidoglycan amidase", "NALAA"],
+    priority=2,
+    notes="Amidases represent a distinct endolysin catalytic type",
+)
+
 # --- crAss-specific Markers ---
 
 CRASS_RNAP = HallmarkGene(
@@ -317,6 +402,91 @@ INO_PIV = HallmarkGene(
     priority=2,
 )
 
+# --- Anti-CRISPR Proteins (Phage-Host Coevolution) ---
+
+ACR_IIA = HallmarkGene(
+    id="Acr_IIA",
+    name="Anti-CRISPR Type II-A",
+    description="Anti-CRISPR proteins targeting Type II-A CRISPR-Cas systems (Cas9). Indicates phage-host arms race.",
+    category=EcologicalCategory.HOST_INTERACTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES, PhageGroup.UNIVERSAL],
+    keywords=["anti-CRISPR", "AcrIIA", "Cas9 inhibitor", "CRISPR evasion"],
+    priority=1,
+    notes="AcrIIA proteins are widespread in human gut phages",
+)
+
+ACR_IE = HallmarkGene(
+    id="Acr_IE",
+    name="Anti-CRISPR Type I-E",
+    description="Anti-CRISPR proteins targeting Type I-E CRISPR-Cas systems (Cascade). Common in gut phages.",
+    category=EcologicalCategory.HOST_INTERACTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES, PhageGroup.UNIVERSAL],
+    keywords=["anti-CRISPR", "AcrIE", "Cascade inhibitor", "Type I CRISPR"],
+    priority=1,
+    notes="Type I systems are most common in bacteria; AcrIE highly relevant",
+)
+
+# --- Depolymerases and Host Range Markers ---
+
+DEPOLYMERASE = HallmarkGene(
+    id="Depolymerase",
+    name="Polysaccharide Depolymerase",
+    description="Depolymerase degrades host capsular polysaccharides. Enables biofilm penetration and host recognition.",
+    category=EcologicalCategory.HOST_INTERACTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["depolymerase", "polysaccharide hydrolase", "capsule degrading", "EPS degrading"],
+    priority=1,
+    notes="Depolymerases are key for phage therapy and biofilm interactions",
+)
+
+TAILSPIKE_ENDO = HallmarkGene(
+    id="TailSpike_Endo",
+    name="Tail Spike Endosialidase",
+    description="Tail spike protein with endosialidase activity. Host range determinant and receptor binding.",
+    category=EcologicalCategory.HOST_INTERACTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["tail spike", "endosialidase", "receptor binding protein", "RBP"],
+    priority=2,
+    notes="Tail spikes with enzymatic activity indicate specialized host interactions",
+)
+
+# --- Recombination Markers (Horizontal Gene Transfer) ---
+
+RECT = HallmarkGene(
+    id="RecT",
+    name="RecT Recombinase",
+    description="RecT-type single-strand annealing protein. Enables recombination and HGT.",
+    category=EcologicalCategory.HOST_INTERACTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES, PhageGroup.UNIVERSAL],
+    keywords=["RecT", "recombinase", "single-strand annealing", "recombination", "Red recombination"],
+    priority=2,
+    notes="RecT/RecE systems indicate capacity for genetic exchange",
+)
+
+# --- Auxiliary Metabolic Genes (AMGs) ---
+
+AMG_MAZG = HallmarkGene(
+    id="AMG_MazG",
+    name="MazG-like NTP Pyrophosphatase",
+    description="MazG-like enzyme modulates host nucleotide pools. Common phage AMG.",
+    category=EcologicalCategory.FUNCTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES, PhageGroup.UNIVERSAL],
+    keywords=["MazG", "NTP pyrophosphatase", "nucleotide metabolism", "AMG"],
+    priority=2,
+    notes="MazG is one of the most common AMGs in phage genomes",
+)
+
+AMG_THYMIDYLATE = HallmarkGene(
+    id="AMG_ThyX",
+    name="Thymidylate Synthase (ThyX)",
+    description="Phage-encoded thymidylate synthase. Enhances DNA replication in host.",
+    category=EcologicalCategory.FUNCTION,
+    target_groups=[PhageGroup.CAUDOVIRICETES],
+    keywords=["thymidylate synthase", "ThyX", "thyX", "dTMP synthesis", "AMG"],
+    priority=2,
+    notes="ThyX indicates metabolic manipulation strategy",
+)
+
 # --- DNA/RNA Metabolism Markers ---
 
 DNA_POL = HallmarkGene(
@@ -356,31 +526,56 @@ PRIMASE = HallmarkGene(
 
 # All hallmark genes in priority order
 ALL_HALLMARKS: list[HallmarkGene] = [
-    # Priority 1 - Essential (Core panel ~20 genes)
+    # Priority 1 - Essential (Core panel)
+    # -- Structure/Capsid --
     MCP_HK97,
     MCP_CRASS,
     MCP_MICROVIRIDAE,
+    MCP_SIPHO,      # NEW: Siphoviridae MCP
+    MCP_MYO,        # NEW: Myoviridae MCP
+    MCP_PODO,       # NEW: Podoviridae MCP
     TERL,
+    # -- Lysogeny --
     INT_TYR,
     INT_SER,
+    # -- Lysis --
     HOLIN,
     ENDOLYSIN,
+    LYSIN_T4,       # NEW: T4-like lysozyme
+    # -- Group-specific --
     CRASS_RNAP,
     MICRO_GPA,
     INO_PI,
     INO_PVIII,
-    # Priority 2 - Important (Extended panel ~30 genes)
+    # -- Host interaction --
+    ACR_IIA,        # NEW: Anti-CRISPR Type II-A
+    ACR_IE,         # NEW: Anti-CRISPR Type I-E
+    DEPOLYMERASE,   # NEW: Polysaccharide depolymerase
+    # Priority 2 - Important (Extended panel)
+    # -- Structure --
     PORTAL,
     TERS,
     TAIL_FIBER,
+    MCP_JUMBO,      # NEW: Jumbo phage MCP
+    MCP_T4LIKE,     # NEW: T4-like MCP
+    DNA_POL,
+    # -- Lysogeny --
     EXCISIONASE,
     CI_REPRESSOR,
+    # -- Lysis --
     SPANIN,
+    LYSIN_AMIDASE,  # NEW: Amidase-type endolysin
+    # -- Group-specific --
     CRASS_POLB,
     MICRO_GPJ,
     INO_PIV,
-    DNA_POL,
-    # Priority 3 - Supplementary (Full panel ~36 genes)
+    # -- Host interaction --
+    TAILSPIKE_ENDO, # NEW: Tail spike endosialidase
+    RECT,           # NEW: RecT recombinase
+    # -- Function (AMGs) --
+    AMG_MAZG,       # NEW: MazG pyrophosphatase
+    AMG_THYMIDYLATE, # NEW: Thymidylate synthase
+    # Priority 3 - Supplementary (Full panel)
     BASEPLATE,
     HELICASE,
     PRIMASE,

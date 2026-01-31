@@ -50,8 +50,11 @@ dev = [
     "ruff>=0.1",
 ]
 probes = [
-    "probesmith",  # Optional: for hybridization probe design
+    "probesmith",
 ]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [project.scripts]
 phageprint = "phageprint.cli:app"

@@ -1,0 +1,203 @@
+# Phageprint Hallmark Gene Definitions
+#
+# This file defines the hallmark genes to target for phage ecology fingerprinting.
+# Each gene family includes:
+#   - name: Unique identifier
+#   - description: Biological function
+#   - phrogs: List of PHROG IDs that belong to this family
+#   - ecological_signal: What this marker tells us about the phage community
+#   - notes: Additional context
+#
+# PHROG IDs will be populated after database exploration.
+# See: https://phrogs.lmge.uca.fr/
+
+version: "0.1.0"
+last_updated: "2026-01-31"
+
+# =============================================================================
+# CAPSID PROTEINS - Community Structure Markers
+# =============================================================================
+capsid:
+  - name: MCP_HK97
+    description: Major capsid protein with HK97-fold
+    phage_groups:
+      - Caudoviricetes (all tailed phages)
+    phrogs: []  # TODO: Populate from database
+    ecological_signal: Tailed phage community structure
+    primer_feasibility: unknown  # Will be assessed
+    notes: |
+      The HK97-fold is the most common capsid architecture in tailed phages.
+      Highly conserved core with variable surface decorations.
+      Multiple PHROG families likely needed to capture diversity.
+
+  - name: MCP_Microviridae
+    description: VP1-like major capsid protein
+    phage_groups:
+      - Microviridae
+    phrogs: []  # TODO: Populate
+    ecological_signal: ssDNA phage presence (Proteobacteria phages)
+    primer_feasibility: unknown
+    notes: |
+      Distinct from HK97-fold. Small icosahedral capsid.
+      Relatively conserved within family.
+
+  - name: MCP_crAss
+    description: crAss-like major capsid protein
+    phage_groups:
+      - Crassvirales
+    phrogs: []  # TODO: Populate
+    ecological_signal: crAss-like phage abundance (gut stability marker)
+    primer_feasibility: unknown
+    notes: |
+      Distinct capsid architecture specific to crAss-like phages.
+      Multiple clades exist (Alpha, Beta, Gamma, Delta, etc.)
+
+  - name: Coat_Inovirus
+    description: Major coat protein pVIII
+    phage_groups:
+      - Inoviridae (filamentous phages)
+    phrogs: []  # TODO: Populate
+    ecological_signal: Filamentous phage presence
+    primer_feasibility: unknown
+    notes: |
+      Thousands of copies per virion.
+      Often associated with pathogenicity islands.
+
+# =============================================================================
+# TERMINASES - Phylogenetic Diversity Markers
+# =============================================================================
+terminase:
+  - name: TerL_general
+    description: Large terminase subunit (ATPase/nuclease)
+    phage_groups:
+      - All tailed phages
+    phrogs: []  # TODO: Populate
+    ecological_signal: Phylogenetic diversity of tailed phages
+    primer_feasibility: unknown
+    notes: |
+      Essential for DNA packaging into capsid.
+      Conserved ATPase domain across all tailed phages.
+      May need multiple primer sets for different packaging types:
+        - Headful (P22-type)
+        - cos-site (Lambda-type)
+        - Pac-site
+
+# =============================================================================
+# LYSOGENY MARKERS - Temperate/Lytic Balance
+# =============================================================================
+integrase:
+  - name: Int_Tyrosine
+    description: Tyrosine recombinase family integrases
+    phage_groups:
+      - Temperate phages (most common type)
+    phrogs: []  # TODO: Populate
+    ecological_signal: Lysogeny potential, temperate phage burden
+    primer_feasibility: unknown
+    notes: |
+      Lambda-type integrases. Most common in temperate phages.
+      Highly diverse family - may be challenging for primers.
+
+  - name: Int_Serine
+    description: Serine recombinase family integrases
+    phage_groups:
+      - Some temperate phages
+    phrogs: []  # TODO: Populate
+    ecological_signal: Lysogeny (alternative mechanism)
+    primer_feasibility: unknown
+    notes: |
+      Less common than tyrosine integrases.
+      Different mechanism and structure.
+
+# =============================================================================
+# LYSIS GENES - Active Infection Markers
+# =============================================================================
+lysis:
+  - name: Holin
+    description: Holin membrane proteins
+    phage_groups:
+      - Lytic and induced temperate phages
+    phrogs: []  # TODO: Populate
+    ecological_signal: Active lytic infections
+    primer_feasibility: unknown
+    notes: |
+      Control timing of lysis.
+      Highly diverse sequences but conserved function.
+      Multiple classes exist.
+
+  - name: Endolysin
+    description: Peptidoglycan hydrolases
+    phage_groups:
+      - Lytic and induced temperate phages
+    phrogs: []  # TODO: Populate
+    ecological_signal: Active lytic infections
+    primer_feasibility: unknown
+    notes: |
+      Degrade bacterial cell wall.
+      More conserved than holins.
+      Multiple enzymatic domains possible.
+
+# =============================================================================
+# GROUP-SPECIFIC MARKERS
+# =============================================================================
+crass_specific:
+  - name: crAss_RNAP
+    description: crAss-like RNA polymerase
+    phage_groups:
+      - Crassvirales only
+    phrogs: []  # TODO: Populate
+    ecological_signal: crAss-like phage presence/abundance
+    primer_feasibility: unknown
+    notes: |
+      Unique to crAss-like phages - highly diagnostic.
+      Multi-subunit enzyme.
+      Multiple crAss clades may have divergent versions.
+
+  - name: crAss_PolB
+    description: crAss-like DNA polymerase B
+    phage_groups:
+      - Crassvirales
+    phrogs: []  # TODO: Populate
+    ecological_signal: crAss-like confirmation
+    primer_feasibility: unknown
+    notes: |
+      Characteristic DNA polymerase of crAss-like phages.
+
+microviridae_specific:
+  - name: Microviridae_gpA
+    description: Replication initiation protein
+    phage_groups:
+      - Microviridae
+    phrogs: []  # TODO: Populate
+    ecological_signal: Microviridae replication activity
+    primer_feasibility: unknown
+    notes: |
+      Essential for rolling circle replication.
+      Well-conserved within family.
+
+inovirus_specific:
+  - name: Inovirus_pI
+    description: Assembly ATPase
+    phage_groups:
+      - Inoviridae
+    phrogs: []  # TODO: Populate
+    ecological_signal: Filamentous phage assembly
+    primer_feasibility: unknown
+    notes: |
+      Required for virion secretion.
+      Diagnostic for filamentous phages.
+
+# =============================================================================
+# SUMMARY STATISTICS (to be updated after database exploration)
+# =============================================================================
+summary:
+  total_families: 14
+  estimated_targets: 36-50
+  databases_to_query:
+    - PHROGs
+    - pVOGs
+    - INPHARED
+  next_steps:
+    - Fetch PHROGs database
+    - Map PHROG IDs to each hallmark family
+    - Assess sequence diversity within each family
+    - Determine primer vs probe feasibility

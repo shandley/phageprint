@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phageprint"
+version = "0.1.0"
+description = "Hallmark gene panel for phage ecology fingerprinting"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Scott A. Handley", email = "shandley@wustl.edu" }
+]
+keywords = [
+    "phage",
+    "bacteriophage",
+    "virome",
+    "microbiome",
+    "ecology",
+    "metagenomics",
+    "pcr",
+    "probe",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "biopython>=1.80",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "requests>=2.28",
+    "typer>=0.9",
+    "rich>=13.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "mypy>=1.0",
+    "ruff>=0.1",
+]
+probes = [
+    "probesmith",  # Optional: for hybridization probe design
+]
+
+[project.scripts]
+phageprint = "phageprint.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/shandley/phageprint"
+Repository = "https://github.com/shandley/phageprint"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phageprint"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=phageprint --cov-report=term-missing"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "I", "N", "W", "UP"]

@@ -1,6 +1,6 @@
 """Hallmark gene family definitions.
 
-This module defines the ~39 hallmark genes used for phage ecological
+This module defines the 36 hallmark genes used for phage ecological
 fingerprinting. Each hallmark represents a conserved gene family that
 serves as a marker for phage community structure, activity, or function.
 
@@ -314,16 +314,8 @@ LYSIN_T4 = HallmarkGene(
     notes="T4-type lysozymes are structurally distinct from other endolysins",
 )
 
-LYSIN_AMIDASE = HallmarkGene(
-    id="Lysin_Amidase",
-    name="N-acetylmuramoyl-L-alanine Amidase",
-    description="Amidase-type endolysin cleaving MurNAc-L-Ala bond. Common in Gram-positive phages.",
-    category=EcologicalCategory.LYSIS,
-    target_groups=[PhageGroup.CAUDOVIRICETES],
-    keywords=["amidase", "N-acetylmuramoyl", "peptidoglycan amidase", "NALAA"],
-    priority=2,
-    notes="Amidases represent a distinct endolysin catalytic type",
-)
+# NOTE: Lysin_Amidase removed - too diverse (101 clusters at 80% identity)
+# Endolysin and Lysin_T4 provide adequate lysis gene coverage
 
 # --- crAss-specific Markers ---
 
@@ -338,15 +330,7 @@ CRASS_RNAP = HallmarkGene(
     notes="Unique to crAss-like phages - highly specific marker",
 )
 
-CRASS_POLB = HallmarkGene(
-    id="crAss_PolB",
-    name="crAss-like DNA Polymerase B",
-    description="PolB-type DNA polymerase characteristic of crAss-like phages.",
-    category=EcologicalCategory.GROUP_SPECIFIC,
-    target_groups=[PhageGroup.CRASS_LIKE],
-    keywords=["DNA polymerase B", "PolB", "crass polymerase"],
-    priority=2,
-)
+# NOTE: crAss_PolB removed - no PHROGs mappings found, crAss_RNAP is more diagnostic
 
 # --- Microviridae Markers ---
 
@@ -392,15 +376,7 @@ INO_PVIII = HallmarkGene(
     priority=1,
 )
 
-INO_PIV = HallmarkGene(
-    id="Ino_pIV",
-    name="Inoviridae pIV (Secretin)",
-    description="pIV secretin for phage secretion through outer membrane.",
-    category=EcologicalCategory.GROUP_SPECIFIC,
-    target_groups=[PhageGroup.INOVIRIDAE],
-    keywords=["pIV", "secretin", "outer membrane channel"],
-    priority=2,
-)
+# NOTE: Ino_pIV removed - no database mappings; Ino_pI and Ino_pVIII cover Inoviridae
 
 # --- Anti-CRISPR Proteins (Phage-Host Coevolution) ---
 
@@ -564,11 +540,8 @@ ALL_HALLMARKS: list[HallmarkGene] = [
     CI_REPRESSOR,
     # -- Lysis --
     SPANIN,
-    LYSIN_AMIDASE,  # NEW: Amidase-type endolysin
     # -- Group-specific --
-    CRASS_POLB,
     MICRO_GPJ,
-    INO_PIV,
     # -- Host interaction --
     TAILSPIKE_ENDO, # NEW: Tail spike endosialidase
     RECT,           # NEW: RecT recombinase

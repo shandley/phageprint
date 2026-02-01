@@ -1,0 +1,275 @@
+# Curated attachment (att) sites for gut-relevant temperate phages
+# Sources: Literature search January 2026
+#
+# Structure:
+#   attP: phage attachment site (in circular/free phage)
+#   attB: bacterial attachment site (chromosomal)
+#   attL/attR: hybrid junctions after integration
+#   core: the shared sequence where strand exchange occurs
+#
+# Probe design strategy:
+#   - attP-spanning probes: detect FREE/CIRCULAR phage only
+#   - attL/attR-spanning probes: detect INTEGRATED prophage only
+#   - Ratio indicates integration state
+
+# =============================================================================
+# MODEL PHAGES (E. coli) - Well characterized
+# =============================================================================
+
+lambda_phage:
+  host: Escherichia coli
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: intergenic (between gal and bio operons)
+  core_sequence: "GCTTTTTTATACTAA"  # 15bp shared core
+  core_length: 15
+  attP_size: 240  # full attP site
+  attB_size: 21   # minimal attB
+  references:
+    - "Landy 1989 Ann Rev Biochem"
+    - "PMID: 2676729"
+  notes: "Best characterized site-specific recombination system"
+
+P2_phage:
+  host: Escherichia coli
+  family: Myoviridae
+  integrase_type: tyrosine
+  attB_location: multiple sites possible
+  core_sequence: "CTGCACGCCGCTGCAATGATGACT"  # ~24bp
+  core_length: 24
+  references:
+    - "PMID: 1597423"
+  notes: "Multiple integration sites on E. coli chromosome"
+
+P22_phage:
+  host: Salmonella enterica
+  family: Podoviridae
+  integrase_type: tyrosine
+  attB_location: thrW tRNA gene
+  core_length: 46
+  references:
+    - "PMID: 6246439"
+  notes: "Integration into tRNA gene; reconstructs tRNA after integration"
+
+# =============================================================================
+# GUT-RELEVANT PHAGES - Firmicutes hosts
+# =============================================================================
+
+phi_adh:
+  host: Lactobacillus gasseri
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: unknown gene
+  core_sequence: "TACACTTCTTAGGAGG"  # 16bp
+  core_length: 16
+  attP_features:
+    direct_repeats: "TGTCCCTTTT(C/T)"  # 5 copies
+    inverted_repeat_length: 14
+  references:
+    - "PMID: 1400221"
+    - "J Bacteriol 174:5584-5592 (1992)"
+  notes: "Well characterized Lactobacillus phage"
+
+mv4:
+  host: Lactobacillus delbrueckii subsp. bulgaricus
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: tRNA-Ser gene
+  core_length: 17
+  attB_minimal_size: 16
+  references:
+    - "PMID: 7836291"
+    - "PMID: 10515934"
+  notes: "Integration preserves intact tRNA at attL"
+
+phiAT3:
+  host: Lactobacillus casei ATCC 393
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: unknown
+  references:
+    - "Appl Microbiol Biotechnol 2012"
+  notes: "Used for integration vector construction"
+
+phiEf11:
+  host: Enterococcus faecalis
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: ffs gene (4.5S RNA of signal recognition particle)
+  core_sequence: "ACTAAGCAAGTGCCGCCATGTGTCTGA"  # 27bp
+  core_length: 27
+  attP_location: "between ORF30 (lysM) and ORF31 (int), positions 25422-25646"
+  attB_location_coords: "1036006-1036260 in JH2-2 genome"
+  references:
+    - "Sci Rep 2025 doi:10.1038/s41598-025-20531-7"
+  notes: "Novel attachment site in non-coding RNA gene"
+
+phiFC1:
+  host: Enterococcus faecalis KBL 703
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_region_size: 290
+  references:
+    - "PMID: 11889091"
+  notes: "Used for integration vector construction"
+
+# Clostridioides difficile phages
+phiCD211:
+  host: Clostridioides difficile
+  family: Siphoviridae (Myoviridae-like)
+  integrase_type: serine
+  attB_location: "tRNA-Ser (73%) or tRNA-Ser/Ile (13%)"
+  references:
+    - "PMID: 38166411"
+  notes: "Large phage (~130kb); some exist as episomes"
+
+phiC2:
+  host: Clostridioides difficile
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: cdu1 region
+  references:
+    - "PMID: 17322187"
+  notes: "attP sequences dissimilar between C2, CD119, CD630 prophages"
+
+CD119:
+  host: Clostridioides difficile
+  family: Siphoviridae
+  integrase_type: tyrosine
+  references:
+    - "PMID: 17322187"
+  notes: "Prophage in reference strain"
+
+# =============================================================================
+# GUT-RELEVANT PHAGES - Bacteroidetes hosts
+# =============================================================================
+
+crAssphage:
+  host: Bacteroides intestinalis
+  family: Crassvirales
+  integrase_type: NONE
+  integration: false
+  lifestyle: "phage-plasmid (extrachromosomal persistence)"
+  references:
+    - "Nat Commun 2018 doi:10.1038/s41467-018-07225-7"
+    - "PMID: 38553006"
+  notes: |
+    crAss-like phages do NOT integrate as prophages.
+    Persist extrachromosomally as linear phage-plasmids.
+    No integrase gene, no lysogeny.
+    Irrelevant for att-site based prophage detection.
+
+BV01:
+  host: Phocaeicola (Bacteroides)
+  family: Caudoviricetes
+  integrase_type: tyrosine
+  attB_location: "regulatory region affecting bile salt hydrolase"
+  references:
+    - "biorxiv 2024 doi:10.1101/2024.10.21.619336"
+  notes: "Integration disrupts host gene regulation"
+
+# =============================================================================
+# GUT-RELEVANT PHAGES - Actinobacteria hosts
+# =============================================================================
+
+# Bifidobacterium prophages - three main integration site groups
+bifido_group1_dnaJ2:
+  host: Bifidobacterium breve, B. longum
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: dnaJ2 gene (3' end)
+  attL_size: 35
+  prophage_size_range: "39-43 kb"
+  references:
+    - "Sci Rep 2018 doi:10.1038/s41598-018-31181-3"
+  notes: "Can be induced and produce infectious particles"
+
+bifido_group2_tmRNA:
+  host: Bifidobacterium breve
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: tmRNA gene (3' end)
+  attR_size: 26
+  prophage_size: "~41 kb"
+  example_phages:
+    - Bb447phi1
+    - Bb1192phi1
+  references:
+    - "Sci Rep 2018 doi:10.1038/s41598-018-31181-3"
+  notes: "tmRNA involved in ribosome rescue"
+
+bifido_group3_tRNAMet:
+  host: Bifidobacterium breve, B. longum
+  family: Siphoviridae
+  integrase_type: tyrosine
+  attB_location: tRNA-Met gene
+  attR_size: 39
+  example_phages:
+    - Bbr-1
+    - Bl-1
+    - Blj-1
+    - Bb423phi2
+    - 689b-1
+  references:
+    - "Appl Environ Microbiol 71:8692-8705 (2005)"
+    - "Sci Rep 2018"
+  notes: "tRNA-Met is reconstructed after integration"
+
+# =============================================================================
+# INTEGRATION SITE PATTERNS - For probe design
+# =============================================================================
+
+common_attB_targets:
+  tRNA_genes:
+    frequency: "33% of prophages"
+    common_tRNAs: ["Arg", "Leu", "Ser", "Thr", "Met"]
+    mechanism: "Integration at anticodon loop (lambdoid) or TψC loop (p4-like)"
+    note: "tRNA reconstructed at attL after integration"
+
+  tmRNA_genes:
+    frequency: "8% of prophages"
+    note: "ssrA gene; involved in ribosome rescue"
+
+  intergenic:
+    frequency: "31% of prophages"
+
+  intragenic:
+    frequency: "28% of prophages"
+    note: "Can disrupt host genes"
+
+# =============================================================================
+# SUMMARY FOR PROBE DESIGN
+# =============================================================================
+
+design_recommendations:
+  well_characterized_for_probes:
+    - lambda_phage  # 15bp core, best characterized
+    - phi_adh       # 16bp core, Lactobacillus
+    - phiEf11       # 27bp core, Enterococcus
+    - mv4           # 17bp core, Lactobacillus
+
+  characterized_but_complex:
+    - P2_phage      # Multiple integration sites
+    - phiCD211      # Variable tRNA targets
+    - bifido_groups # Three distinct sites
+
+  not_applicable:
+    - crAssphage    # Does not integrate; phage-plasmid lifestyle
+
+  probe_design_strategy:
+    attP_spanning:
+      purpose: "Detect FREE/CIRCULAR phage"
+      design: "60bp flanking each side of core = 120bp probe"
+      note: "Only captures circular/excised phage DNA"
+
+    attLR_spanning:
+      purpose: "Detect INTEGRATED prophage"
+      design: "Probe spans phage-bacterial junction"
+      note: "Requires knowing bacterial flanking sequence"
+
+    ratio_calculation:
+      formula: "ISI = attP_signal / (attP + attLR)"
+      interpretation:
+        high: "Mostly free phage (lytic or induced)"
+        low: "Mostly integrated prophage"
+        mid: "Mixed population or active induction"

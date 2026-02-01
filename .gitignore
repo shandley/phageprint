@@ -67,6 +67,16 @@ data/supplement/tmp/
 data/supplement/holin_probes_protein.faa
 data/supplement/probe_vs_inphared_holin.tsv
 
+# BLAST database files (regenerable)
+data/bacteria_db/*.ndb
+data/bacteria_db/*.nhr
+data/bacteria_db/*.nin
+data/bacteria_db/*.njs
+data/bacteria_db/*.not
+data/bacteria_db/*.nsq
+data/bacteria_db/*.ntf
+data/bacteria_db/*.nto
+
 # OS
 .DS_Store
 Thumbs.db

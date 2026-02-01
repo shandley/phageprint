@@ -46,6 +46,27 @@ data/phrogs/
 data/pvogs/
 data/inphared/
 
+# Intermediate analysis files
+data/supplement/*.pdb
+data/supplement/*.phr
+data/supplement/*.pin
+data/supplement/*.pjs
+data/supplement/*.pot
+data/supplement/*.psq
+data/supplement/*.ptf
+data/supplement/*.pto
+data/supplement/*_blast.tsv
+data/supplement/*_genomes.txt
+data/supplement/*_query.faa
+data/supplement/*_proteins.faa
+data/supplement/*_all_seqs.fasta
+data/supplement/*_cluster.tsv
+data/supplement/*_rep_seq.fasta
+data/supplement/*_reps.*
+data/supplement/tmp/
+data/supplement/holin_probes_protein.faa
+data/supplement/probe_vs_inphared_holin.tsv
+
 # OS
 .DS_Store
 Thumbs.db

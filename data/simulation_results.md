@@ -80,9 +80,9 @@
 
 | Depth | CV | 95% CI Width |
 |-------|-----|--------------|
-| 1,000 | 11.6% | ±0.03 |
-| 10,000 | 3.7% | ±0.01 |
-| 50,000 | 1.7% | ±0.005 |
+| 1,000 | 11.6% | +/-0.03 |
+| 10,000 | 3.7% | +/-0.01 |
+| 50,000 | 1.7% | +/-0.005 |
 
 ### Batch Effect Impact on Power
 
@@ -98,16 +98,16 @@
 
 | Dysbiosis Type | Detectable by Indices? |
 |----------------|------------------------|
-| High lysogeny | ✓ Yes (LBI shift) |
-| crAss depletion | ✓ Yes (crAss_idx drop) |
-| Microviridae bloom | ✓ Yes (MCP ratio shift) |
-| Low diversity | ⚠ Needs Shannon index |
+| High lysogeny | Yes (LBI shift) |
+| crAss depletion | Yes (crAss_idx drop) |
+| Microviridae bloom | Yes (MCP ratio shift) |
+| Low diversity | Requires Shannon index |
 
 ---
 
 ## Summary Recommendations
 
-1. **Read depth**: Target ≥10,000 captured reads per sample (CV <10%)
+1. **Read depth**: Target >=10,000 captured reads per sample (CV <10%)
 2. **Batch effects**: Keep batch CV <20% or include normalization controls
 3. **VLP prep**: Recommended for highest purity, but not required
 4. **Index selection**: Use multiple indices (LBI, crAss_idx, Shannon) for comprehensive dysbiosis detection

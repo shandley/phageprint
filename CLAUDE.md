@@ -19,15 +19,32 @@ Metagenomic sequencing is the wrong tool for phage ecology studies. While metage
 
 **What metagenomics provides:** Fragmentary, contaminated, compositionally-biased data
 
-### The Proposed Solution
+### The Implemented Solution
 
-Use targeted capture (PCR or hybridization probes) of **hallmark genes** as ecological "barcodes" to fingerprint phage communities. This produces:
+Hybridization capture probes targeting **hallmark genes** as ecological "barcodes" to fingerprint phage communities. This produces:
 
 - Cleaner signal (specific targets)
 - Simpler data structure (defined markers)
-- Absolute quantification possible
+- Absolute quantification possible (via spike-in controls)
 - Standardized panels (comparable across studies)
 - Amenable to ecological modeling
+
+## Current Panel Status
+
+**Final Panel**: 13,467 probes covering 17 hallmark categories
+
+| Component | Count |
+|-----------|-------|
+| Core probes (PHROGs-derived) | 10,863 |
+| TerL supplement (INPHARED) | 2,604 |
+| **Total hallmark probes** | **13,467** |
+| Spike-in capture probes | 17 |
+| **Combined panel** | **13,484** |
+
+**Key Files**:
+- `probes_final_validated.fasta` - ORDER THIS
+- `probes_with_spikeins.fasta` - includes spike-in probes
+- `data/spikeins/spikeins.fasta` - spike-in DNA to add to samples
 
 ## Biological Framework
 
@@ -41,126 +58,65 @@ Use targeted capture (PCR or hybridization probes) of **hallmark genes** as ecol
 | **Inoviridae** | Variable | Diverse | Filamentous, often prophages |
 | **Temperate prophages** | Universal | All bacteria | Lysogenic reservoir |
 
-### Hallmark Gene Categories
+### Hallmark Categories (17 total)
 
-Each category provides different ecological signal:
+| Category | Hallmarks | Probe Count | Ecological Signal |
+|----------|-----------|-------------|-------------------|
+| Capsid (Sipho) | MCP_Sipho | 3,407 | Siphovirus abundance |
+| Capsid (Podo) | MCP_Podo | 1,854 | Podovirus abundance |
+| Capsid (Myo) | MCP_Myo | 90 | Myovirus abundance |
+| Capsid (crAss) | MCP_crAss | 556 | crAss-type capsid |
+| Capsid (HK97) | MCP_HK97 | 202 | Tailed phage diversity |
+| Capsid (Micro) | MCP_Microviridae | 824 | Microviridae presence |
+| Terminase | TerL | 2,604 | Phylogenetic diversity |
+| crAss marker | crAss_RNAP | 2,151 | crAss-like abundance |
+| Microviridae | Micro_gpA | 133 | ssDNA phage activity |
+| Inoviridae | Ino_pI | 407 | Filamentous phage assembly |
+| Inoviridae | Ino_pVIII | 219 | Filamentous phage coat |
+| Integrase | Int_Tyr | 370 | Tyrosine integrase (lysogeny) |
+| Integrase | Int_Ser | 18 | Serine integrase (lysogeny) |
+| Lysis | Holin | 17 | Lysis timing |
+| Lysis | Endolysin | 166 | Cell wall degradation |
+| Host interaction | Depolymerase | 446 | Capsule degradation |
+| Defense | Acr_IE | 3 | Anti-CRISPR |
 
-#### 1. Capsid Proteins (Community Structure)
-- **Major Capsid Protein (MCP)**: Most conserved structural protein
-  - HK97-fold (most tailed phages)
-  - Microviridae VP1-like
-  - crAss-specific MCP
-  - Inovirus coat proteins (pVIII)
-- **Why useful**: Defines phage "type", highly conserved within families
-
-#### 2. Terminases (Phylogenetic Diversity)
-- **Large Terminase Subunit (TerL)**: DNA packaging motor
-  - Conserved ATPase domain
-  - Present in all tailed phages
-- **Why useful**: Universal phylogenetic marker for tailed phages
-
-#### 3. Lysogeny Markers (Temperate vs Lytic Balance)
-- **Integrases**: Site-specific recombinases
-  - Tyrosine recombinases (most common)
-  - Serine recombinases
-- **Why useful**: Presence indicates temperate lifestyle capacity
-- **Ecological signal**: Lysogeny burden, community stability
-
-#### 4. Lysis Genes (Active Infection)
-- **Holins**: Membrane proteins (timing)
-- **Endolysins**: Peptidoglycan hydrolases
-- **Spanins**: Outer membrane disruption
-- **Why useful**: Expressed during active lytic cycle
-- **Ecological signal**: Phage predation pressure
-
-#### 5. Group-Specific Markers
-
-**crAss-like phages:**
-- RNA polymerase (unique, highly diagnostic)
-- PolB-type DNA polymerase
-- Specific structural proteins
-
-**Microviridae:**
-- VP1 (major capsid, pilot protein)
-- gpA (replication initiation)
-
-**Inoviridae:**
-- pI/pXI (assembly ATPase)
-- pIV (secretin)
-- pVIII (major coat)
-
-### Ecological Framework
+### Ecological Indices
 
 ```
-                    PHAGE ECOLOGICAL STATE
-                            │
-        ┌───────────────────┼───────────────────┐
-        ▼                   ▼                   ▼
-   COMMUNITY            ACTIVITY            FUNCTION
-   STRUCTURE            STATE               POTENTIAL
-        │                   │                   │
-   Capsid/TerL          Lysis genes         Integrases
-   markers              (holin, lysin)      (lysogeny)
-        │                   │                   │
-        ▼                   ▼                   ▼
-   Alpha/Beta           Lytic vs            Stability
-   diversity            Lysogenic           prediction
+LYSOGENY BURDEN INDEX (LBI)
+----------------------------
+LBI = (Int_Tyr + Int_Ser) / MCP_total
+
+Interpretation:
+  High LBI -> High prophage carriage / lysogenic lifestyle dominant
+  Low LBI  -> Lytic phages dominant
+
+crASS INDEX
+----------------------------
+crAss_idx = crAss_RNAP / MCP_total
+
+Interpretation:
+  High -> crAss-like dominance (stable gut marker)
+  Low  -> Other phage groups more abundant
+
+LYTIC ACTIVITY INDEX
+----------------------------
+LAI = (Holin + Endolysin) / MCP_total
+
+Interpretation:
+  Baseline level expected (all phages have lysis genes)
+  Elevated may indicate active lytic cycle
 ```
 
-### Minimal Viable Panel (~36 genes)
+## Validation Summary
 
-| Category | Genes | Count |
-|----------|-------|-------|
-| Tailed phage MCPs | HK97-fold variants | ~10 |
-| Terminases | TerL families | ~5 |
-| crAss-specific | RNAP, PolB | ~5 |
-| Microviridae | VP1, gpA | ~3 |
-| Inoviridae | pI, pVIII | ~3 |
-| Integrases | Tyr/Ser recombinases | ~5 |
-| Lysis | Holins, endolysins | ~5 |
-| **Total** | | **~36** |
-
-## Technical Approach
-
-### PCR vs Hybridization Decision
-
-| Factor | PCR | Hybridization |
-|--------|-----|---------------|
-| ~36 targets | Ideal | Overkill |
-| ~200+ targets | Difficult | Better fit |
-| Diverse gene families | Degenerate primers tricky | Multiple probes work |
-| Cost per sample | Lower (~$5-20) | Higher (~$50-100) |
-| Quantitation | Excellent | Semi-quantitative |
-| Novel variants | May miss | Better capture |
-
-**Current plan:** Design for PCR first (~36-50 targets), but architecture supports expansion to hybridization probes if needed.
-
-### Database Resources
-
-| Database | Content | URL |
-|----------|---------|-----|
-| **PHROGs** | Curated phage protein families | https://phrogs.lmge.uca.fr/ |
-| **pVOGs** | Prokaryotic virus orthologous groups | http://dmk-brain.ecn.uiowa.edu/pVOGs/ |
-| **INPHARED** | Phage genome database | https://github.com/RyanCook94/inphared |
-| **ICTV** | Official taxonomy | https://ictv.global/ |
-
-### Key Questions to Answer
-
-1. **How conserved are hallmark genes within families?**
-   - Need to assess sequence diversity in PHROGs/pVOGs
-   - Determines whether degenerate primers are feasible
-
-2. **Can we capture crAss diversity?**
-   - Multiple crAss-like clades now recognized
-   - Need representative markers for each
-
-3. **What about novel/uncharacterized phages?**
-   - This approach biases toward known groups
-   - Acceptable tradeoff for ecological standardization?
-
-4. **Integrase diversity**
-   - Highly diverse family
-   - May need multiple primer sets or probes
+| Criterion | Target | Achieved | Status |
+|-----------|--------|----------|--------|
+| Genome capture rate | >50% | 74.8% | PASS |
+| Index precision (10k reads) | CV <20% | 3.6% | PASS |
+| Human genome specificity | >99% | 99.99% | PASS |
+| Gut bacteria specificity | >99% | 99.87% | PASS |
+| Thermodynamic QC | >70% | 77.4% | PASS |
 
 ## Project Architecture
 
@@ -170,12 +126,19 @@ phageprint/
 │   ├── databases/       # PHROGs, pVOGs fetching and parsing
 │   ├── hallmarks/       # Gene family definitions and curation
 │   ├── diversity/       # Sequence clustering and conservation analysis
-│   └── design/          # Primer or probe output generation
+│   ├── design/          # Probe output generation
+│   └── simulation/      # Power analysis and validation
 ├── data/
-│   └── hallmark_genes.yaml  # Curated gene list with metadata
+│   ├── hallmark_genes.yaml  # Curated gene list with metadata
+│   ├── spikeins/            # Spike-in controls
+│   └── supplement/          # Additional sequences (TerL)
 ├── docs/
-│   ├── BIOLOGY.md       # Detailed biological rationale
-│   └── ARCHITECTURE.md  # Technical design
+│   ├── BIOLOGY.md           # Detailed biological rationale
+│   ├── ARCHITECTURE.md      # Technical design
+│   ├── APPROACH.md          # Prophage vs free phage approach
+│   └── VALIDATION_PLAN.md   # Complete validation documentation
+├── probes_final_validated.fasta  # FINAL PANEL
+├── probes_with_spikeins.fasta    # Panel + spike-in probes
 └── tests/
 ```
 
@@ -184,49 +147,26 @@ phageprint/
 ```
 virotaxa              probesmith            phageprint
 (viral taxonomy)      (probe design)        (phage ecology)
-      │                     │                     │
-      │                     │                     │
-      └─────────────────────┴─────────────────────┘
-                            │
-                   Optional integration:
-                   phageprint can use probesmith
-                   if hybridization approach selected
+      |                     |                     |
+      |                     |                     |
+      +---------------------+---------------------+
+                            |
+                   Integration:
+                   phageprint uses probesmith
+                   for probe thermodynamic filtering
 ```
-
-## Development Priorities
-
-### Phase 1: Database Exploration (Current)
-- Fetch and parse PHROGs database
-- Fetch and parse pVOGs database
-- Identify hallmark gene families
-- Assess sequence diversity within families
-
-### Phase 2: Panel Design
-- Define minimal gene panel
-- Assess primer/probe feasibility
-- Generate candidate sequences
-
-### Phase 3: Validation
-- In silico testing on existing datasets
-- Sensitivity/specificity estimates
-
-### Phase 4: Ecological Tools
-- Diversity metric calculations
-- Dysbiosis scoring
-- Visualization
 
 ## Key Design Decisions
 
-### 1. PCR-First Approach
-Start with PCR-compatible design because:
-- Lower cost enables larger studies
-- Quantitative data
-- Simpler workflow
-- ~36 targets is manageable
+### 1. Hybridization Probes (not PCR)
 
-Can expand to hybridization probes later if needed.
+Originally planned for PCR but analysis showed:
+- >30 clusters at 80% identity for most hallmarks
+- Degenerate primers infeasible
+- Hybridization probes capture full diversity
 
 ### 2. Ecological Focus
+
 This is NOT about:
 - Discovering new phages
 - Complete phage genomes
@@ -238,25 +178,34 @@ This IS about:
 - Dysbiosis detection
 - Tractable data structures
 
-### 3. Known Phage Bias
-Accepting that this approach biases toward known phage groups because:
+### 3. Known Phage Bias (Accepted)
+
+This approach biases toward known phage groups because:
 - Novel phages don't have characterized hallmark genes
 - Ecological studies need stable reference framework
+- ~75-85% of gut phage diversity is covered
 - Discovery is not the goal; ecology is
+
+### 4. Spike-In Controls
+
+17 synthetic sequences (one per hallmark) enable:
+- Absolute quantification
+- Batch effect normalization
+- Quality control
 
 ## Honest Limitations
 
-1. **Biased toward known phages**: Novel/uncharacterized phages won't be captured
+1. **Biased toward known phages**: Novel/uncharacterized phages won't be captured (~15-25%)
 2. **May miss highly divergent variants**: Even within known families
 3. **Doesn't capture full diversity**: By design (that's the point)
-4. **Requires validation**: All computational until tested experimentally
+4. **Requires experimental validation**: All computational until tested
 5. **Host association indirect**: Tail fiber diversity hard to probe
 
-## Success Criteria
+## Success Criteria (Achieved)
 
-A panel of ~36-50 hallmark genes that:
-- Captures major phage ecological guilds
-- Produces quantitative or semi-quantitative data
+A panel of 17 hallmark categories that:
+- Captures major phage ecological guilds (74.8% capture rate)
+- Produces semi-quantitative data (CV 3.6% at 10k reads)
 - Enables standard diversity metrics
 - Works across studies (reproducible)
 - Cleaner and simpler than metagenomics
@@ -267,7 +216,8 @@ A panel of ~36-50 hallmark genes that:
 - Dutilh et al. (2014). A highly abundant bacteriophage discovered in crAssphage. *Nat Commun*
 - Yutin et al. (2021). Analysis of phage genomes. *Nat Microbiol*
 - Gregory et al. (2020). The Gut Virome Database. *Cell Host Microbe*
+- Shkoporov et al. (2024). crAssphage phage-plasmid lifestyle. *ISME J*
 
 ---
 
-*Last updated: January 2026*
+*Last updated: February 2026*

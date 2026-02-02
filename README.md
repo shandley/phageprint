@@ -1,6 +1,6 @@
 # Phageprint
 
-Hallmark gene panel for phage ecology fingerprinting in human microbiomes.
+Hybridization probe panel for phage ecology fingerprinting in human microbiomes.
 
 ## The Problem
 
@@ -23,31 +23,29 @@ Instead of capturing entire phage genomes, target **conserved hallmark genes** t
 
 ```
 Traditional Metagenomics          Phageprint Approach
-─────────────────────────         ─────────────────────
-Capture everything         →      Target hallmark genes
-Assemble contigs          →      Detect/quantify markers
-Annotate genes            →      Direct ecological signal
-Build complex models      →      Standardized diversity metrics
+-------------------------         ---------------------
+Capture everything         ->      Target hallmark genes
+Assemble contigs          ->      Detect/quantify markers
+Annotate genes            ->      Direct ecological signal
+Build complex models      ->      Standardized diversity metrics
 ```
 
 ## Hallmark Gene Panel
 
-Phageprint defines 24 curated hallmark genes across major phage groups:
+Phageprint defines 17 curated hallmark categories across major phage groups:
 
-| Category | Genes | Ecological Signal |
-|----------|-------|-------------------|
-| **Capsid proteins** | MCP (HK97-fold, crAss, Microviridae) | Community structure |
-| **Terminases** | TerL families | Phylogenetic diversity |
-| **crAss-specific** | RNAP, PolB | crAss-like abundance |
-| **Microviridae** | VP1, gpA | ssDNA phage presence |
-| **Inoviridae** | pI, pVIII | Filamentous phages |
-| **Integrases** | Tyr/Ser recombinases | Lysogeny potential |
-| **Lysis genes** | Holins, endolysins | Lytic activity |
+| Category | Markers | Ecological Signal |
+|----------|---------|-------------------|
+| **Capsid proteins** | MCP (Sipho, Podo, Myo, crAss, HK97, Microviridae) | Community structure |
+| **Terminases** | TerL | Phylogenetic diversity |
+| **crAss-specific** | crAss_RNAP | crAss-like abundance |
+| **Microviridae** | Micro_gpA | ssDNA phage presence |
+| **Inoviridae** | Ino_pI, Ino_pVIII | Filamentous phages |
+| **Integrases** | Int_Tyr, Int_Ser | Lysogeny potential |
+| **Lysis genes** | Holin, Endolysin | Lytic activity |
+| **Host interaction** | Depolymerase, Acr_IE | Phage-host dynamics |
 
-Three panel sizes are available:
-- **Core panel**: 12 essential hallmarks for basic fingerprinting
-- **Extended panel**: 18 hallmarks with broader coverage
-- **Full panel**: All 24 hallmarks for comprehensive analysis
+**Final panel**: 13,467 probes (120bp) covering 17 hallmark categories.
 
 ## Installation
 
@@ -101,7 +99,7 @@ phageprint databases search "major capsid protein"
 ```
 
 ### Hallmarks
-24 curated hallmark genes with PHROGs/pVOGs mappings:
+17 curated hallmark categories with PHROGs/pVOGs mappings:
 
 ```bash
 phageprint hallmarks list
@@ -138,16 +136,24 @@ phageprint design nucleotide --panel core --format twist --output probes.csv
 
 ### Viability Assessment
 
-Analysis of the core panel showed high sequence diversity (>30 clusters at 80% identity for most hallmarks), making traditional PCR approaches infeasible. The recommended approach is **hybridization probe capture**:
+Analysis of the hallmark genes showed high sequence diversity (>30 clusters at 80% identity for most hallmarks), making traditional PCR approaches infeasible. The recommended approach is **hybridization probe capture**:
 
 | Rating | Clusters (80% ID) | Approach |
 |--------|-------------------|----------|
-| Excellent | ≤3 | Single primer pair |
+| Excellent | <=3 | Single primer pair |
 | Good | 4-10 | Degenerate primers |
 | Moderate | 11-30 | Multiple primers |
 | Difficult | >30 | **Probes recommended** |
 
-The core panel generates ~13,500 nucleotide probes (120bp) to capture the full diversity.
+### Final Probe Panel
+
+| Component | Count |
+|-----------|-------|
+| Core hallmark probes | 10,863 |
+| TerL supplement (INPHARED) | 2,604 |
+| **Total unique probes** | **13,467** |
+| Spike-in control probes | 17 |
+| **Combined panel** | **13,484** |
 
 ### Probe Design Pipeline
 
@@ -159,11 +165,20 @@ The core panel generates ~13,500 nucleotide probes (120bp) to capture the full d
 6. **Deduplicate** to remove redundant probes
 7. **Export** in vendor formats (Twist, IDT)
 
+### Validation Results
+
+| Criterion | Target | Achieved |
+|-----------|--------|----------|
+| Genome capture rate | >50% | 74.8% |
+| Index precision (10k reads) | CV <20% | 3.6% |
+| Human genome specificity | >99% | 99.99% |
+| Gut bacteria specificity | >99% | 99.87% |
+
 ### Integration with Probesmith
 
 When [probesmith](https://github.com/shandley/probesmith) is installed, phageprint uses it for professional-grade probe design with:
 - GC content filtering (30-70%)
-- Melting temperature filtering (60-85°C)
+- Melting temperature filtering (60-85C)
 - Homopolymer detection
 - Redundancy optimization
 
@@ -175,11 +190,25 @@ phageprint/
 │   ├── databases/     # PHROGs, pVOGs, INPHARED integration
 │   ├── hallmarks/     # Gene definitions and panel management
 │   ├── diversity/     # Clustering and conservation analysis
-│   └── design/        # Probe generation and export
+│   ├── design/        # Probe generation and export
+│   └── simulation/    # Power analysis and validation
 ├── data/
-│   └── hallmark_genes.yaml
+│   ├── hallmark_genes.yaml
+│   ├── spikeins/      # Spike-in controls for absolute quantification
+│   └── supplement/    # Additional probe sequences (TerL, etc.)
+├── probes_final_validated.fasta   # Final probe panel (ORDER THIS)
+├── probes_with_spikeins.fasta     # Panel with spike-in probes
 └── tests/
 ```
+
+## Key Files
+
+| File | Description |
+|------|-------------|
+| `probes_final_validated.fasta` | 13,467 probes - ready for ordering |
+| `probes_with_spikeins.fasta` | 13,484 probes - includes spike-in capture probes |
+| `data/spikeins/spikeins.fasta` | Spike-in sequences to add to samples |
+| `docs/VALIDATION_PLAN.md` | Complete validation documentation |
 
 ## Related Projects
 

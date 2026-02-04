@@ -218,6 +218,61 @@ A panel of 17 hallmark categories that:
 - Gregory et al. (2020). The Gut Virome Database. *Cell Host Microbe*
 - Shkoporov et al. (2024). crAssphage phage-plasmid lifestyle. *ISME J*
 
+## Session Continuity
+
+### Current Status: READY FOR PROBE ORDERING
+
+All computational work is complete. The panel has been validated and is ready for synthesis.
+
+### Quick Start for New Session
+
+1. **Check status**: `cat docs/SESSION_STATUS.md`
+2. **View panel**: `head probes_final_validated.fasta`
+3. **Count probes**: `grep -c ">" probes_final_validated.fasta` (should be 13,467)
+
+### What's Done
+
+- [x] Probe panel design (13,467 probes, 17 hallmarks)
+- [x] Cross-hallmark redundancy fixed
+- [x] TerL probes regenerated from INPHARED
+- [x] Spike-in controls designed (17 sequences)
+- [x] Validation studies complete (all pass)
+- [x] Documentation updated (no emojis)
+
+### What's Next (User Action Required)
+
+- [ ] Get cost quotes from Twist/IDT
+- [ ] Order probes (`probes_final_validated.fasta` or `probes_with_spikeins.fasta`)
+- [ ] Order spike-in synthesis (`data/spikeins/spikeins.fasta`)
+- [ ] Develop wet lab protocol
+- [ ] Build analysis pipeline
+- [ ] Run pilot experiment
+
+### Key Commands
+
+```bash
+# View final panel
+cat probes_final_validated.fasta | head -100
+
+# Count probes per hallmark
+cut -f2 probes_final_validated.tsv | sort | uniq -c | sort -rn
+
+# View spike-in sequences
+cat data/spikeins/spikeins.fasta
+
+# Check validation results
+cat docs/VALIDATION_PLAN.md
+cat data/simulation_results.md
+```
+
+### Files Ready for Ordering
+
+| Purpose | File |
+|---------|------|
+| Probes (without spike-in probes) | `probes_final_validated.fasta` |
+| Probes (with spike-in probes) | `probes_with_spikeins.fasta` |
+| Spike-in DNA sequences | `data/spikeins/spikeins.fasta` |
+
 ---
 
 *Last updated: February 2026*
